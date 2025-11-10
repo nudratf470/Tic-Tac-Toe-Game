@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tic Tac Toe Game</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #87abce;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 42px;
+      color: rgb(147, 0, 0);
+      margin-top: 20px;
+    }
+
+    .container {
+      height: 70vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .game {
+      height: 60vmin;
+      width: 60vmin;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 1.5vmin;
+    }
+
+    .box {
+      height: 18vmin;
+      width: 18vmin;
+      border-radius: 1rem;
+      border: none;
+      box-shadow: 0 0 1rem black;
+      font-size: 8vmin;
+      color: rgb(147, 0, 0);
+    }
+
+    .btn {
+      padding: 20px 25px;
+      background-color: rgb(147, 0, 0);
+      color: #87abce;
+      border-radius: 1rem;
+      font-size: 18px;
+      border: none;
+      box-shadow: 0 0 1rem black;
+      width: 200px;
+    }
+
+    #msg {
+      color: beige;
+      font-size: 35px;
+      margin-bottom: 20px;
+    }
+
+    .msg-container {
+
+      height: 100vmin;
+      display: flex;
+      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 20px;
+      justify-content: center;
+      /* Centers horizontally */
+      align-items: center;
+    }
+
+    .hide {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="msg-container hide">
+    <p id="msg">Winner</p>
+    <button class="btn" id="newGBtn">New Game</button>
+  </div>
+  <main>
+    <h1>Tick Tac Toe</h1>
+    <div class="container">
+      <div class="game">
+        <button class="box"></button>
+        <button class="box"></button>
+        <button class="box"></button>
+        <button class="box"></button>
+        <button class="box"></button>
+        <button class="box"></button>
+        <button class="box"></button>
+        <button class="box"></button>
+        <button class="box"></button>
+      </div>
+    </div>
+    <button class="btn" id="resetGBtn">Reset Game</button>
+  </main>
+
+  <script>
+    const boxes = document.querySelectorAll(".box");
+    const New = document.querySelector("#newGBtn");
+    const Reset = document.querySelector("#resetGBtn");
+    const msg = document.querySelector("#msg");
+    const msgContainer = document.querySelector(".msg-container");
+    let count = 0;
+    let turnO = true;   //cant give it const because later we need to update it
+    const GamePatterns = [
+      [0, 1, 2],
+      [0, 3, 6],
+      [0, 4, 8],
+      [1, 4, 7],
+      [2, 4, 6],
+      [2, 5, 8],
+      [3, 4, 5],
+      [6, 7, 8]
+    ]
+
+    boxes.forEach((box) => {           //we used foreach loop here because boxes is not list just like array so we cant access it directly
+      //Tip: ver you use querySelectorAll, you’ll almost always need to loop (forEach, for...of, etc.)
+      box.addEventListener("click", () => {
+
+        if (turnO) {
+          box.innerText = "O";
+          turnO = false;
+        }
+        else {
+          box.innerText = "X";
+          turnO = true;
+        }
+        box.disabled = true;
+        count++;      //need to count how many times boxes are clicked
+        let isWinner = checkWinner();
+        if (count === 9 && !isWinner) {
+          gameDraw();
+        }
+      });
+    });
+
+    const gameDraw = () => {
+      msgContainer.classList.remove("hide");
+      msg.innerHTML = "Game Draw";
+    };
+
+    const checkWinner = () => {
+      for (pattern of GamePatterns) {
+        let pos1 = boxes[pattern[0]].innerText;
+        let pos2 = boxes[pattern[1]].innerText;
+        let pos3 = boxes[pattern[2]].innerText;
+        if (pos1 != "" && pos2 != "" && pos3 != "") {
+          if (pos1 === pos2 && pos2 === pos3) {
+            console.log("Winner:" + pos1)
+            showWinner(pos1);
+            return;
+          }
+        }
+      }
+      if (count === 9) {
+        msg.innerText = "Game Draw";
+        msgContainer.classList.remove("hide");
+      }
+    };
+    const showWinner = (winner) => {
+      msgContainer.classList.remove("hide");
+      disableBtn();
+
+    };
+    const gameReset = () => {
+      turnO = true;
+      count=0;
+      enableBtn();
+      msgContainer.classList.add("hide");
+
+    };
+    const enableBtn= ()=>{
+ boxes.forEach((box) => {
+        box.disabled = false;
+        box.innerText="";
+      });
+    };
+
+    const disableBtn = () => {
+      boxes.forEach((box) => {
+        box.disabled = true;
+      });
+    };
+Reset.addEventListener("click",(gameReset));
+New.addEventListener("click",(gameReset));
+  </script>
+</body>
+
+</html>
